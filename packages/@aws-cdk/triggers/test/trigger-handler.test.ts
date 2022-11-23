@@ -12,6 +12,8 @@ const mockRequest = {
   ResourceProperties: {
     ServiceToken: 'arn:aws:lambda:us-east-1:123456789012:function:MyFunction',
     HandlerArn: handlerArn,
+    Timeout: 600,
+    InvocationType: 'Event',
   },
   RequestId: 'MyRequestId',
   ResourceType: 'Custom::Trigger',
@@ -26,7 +28,7 @@ test('Create', async () => {
   await lambda.handler({ RequestType: 'Create', ...mockRequest });
 
   expect(invokeMock).toBeCalledTimes(1);
-  expect(invokeMock).toBeCalledWith(handlerArn);
+  expect(invokeMock).toBeCalledWith(handlerArn, 'Event', 600);
 });
 
 test('Update', async () => {
@@ -37,7 +39,7 @@ test('Update', async () => {
   await lambda.handler({ RequestType: 'Update', PhysicalResourceId: 'PRID', OldResourceProperties: {}, ...mockRequest });
 
   expect(invokeMock).toBeCalledTimes(1);
-  expect(invokeMock).toBeCalledWith(handlerArn);
+  expect(invokeMock).toBeCalledWith(handlerArn, 'Event', 600);
 });
 
 test('Delete - handler not called', async () => {
@@ -56,7 +58,7 @@ test('non-200 status code throws an error', async () => {
     .toMatchObject({ message: 'Trigger handler failed with status code 500' });
 
   expect(invokeMock).toBeCalledTimes(1);
-  expect(invokeMock).toBeCalledWith(handlerArn);
+  expect(invokeMock).toBeCalledWith(handlerArn, 'Event', 600);
 });
 
 describe('function error', () => {
@@ -74,7 +76,7 @@ describe('function error', () => {
         .toMatchObject({ message: expectedError });
 
       expect(invokeMock).toBeCalledTimes(1);
-      expect(invokeMock).toBeCalledWith(handlerArn);
+      expect(invokeMock).toBeCalledWith(handlerArn, 'Event', 600);
     };
   };
 
